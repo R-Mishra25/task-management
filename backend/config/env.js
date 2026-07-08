@@ -5,7 +5,7 @@ dotenv.config();
 
 const nodeEnv = process.env.NODE_ENV || 'development';
 const isProduction = nodeEnv === 'production';
-const requiredInProduction = ['MONGO_URI', 'JWT_SECRET', 'CLIENT_URL'];
+const requiredInProduction = ['MONGO_URI', 'JWT_SECRET'];
 
 if (isProduction) {
   const missing = requiredInProduction.filter((key) => !process.env[key]);
@@ -14,7 +14,11 @@ if (isProduction) {
   }
 }
 
-const clientUrls = (process.env.CLIENT_URL || 'http://localhost:5173')
+const defaultClientUrl = process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : 'http://localhost:5173';
+
+const clientUrls = (process.env.CLIENT_URL || defaultClientUrl)
   .split(',')
   .map((url) => url.trim())
   .filter(Boolean);
