@@ -13,3 +13,8 @@ export async function getActivityLogs(userId, page = 1, limit = 50) {
 
   return { logs, total, page, pages: Math.ceil(total / limit) };
 }
+
+export async function clearActivityLogs(userId) {
+  const result = await ActivityLog.deleteMany({ userId });
+  return result.deletedCount || 0;
+}

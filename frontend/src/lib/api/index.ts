@@ -20,4 +20,8 @@ export const activityApi = {
     const { data } = await api.get('/activity', { params: { page, limit } });
     return data;
   },
+  clearActivity: async (): Promise<{ message: string; deletedCount: number }> => {
+    const { data } = await api.delete('/activity');
+    return data;
+  },
 };
