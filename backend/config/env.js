@@ -49,6 +49,14 @@ const getClientUrls = () => {
   return ['http://localhost:5173', 'http://127.0.0.1:5173'];
 };
 
+const getBcryptSaltRounds = () => {
+  const parsed = Number.parseInt(process.env.BCRYPT_SALT_ROUNDS || '10', 10);
+  if (!Number.isInteger(parsed) || parsed < 4 || parsed > 15) {
+    return 10;
+  }
+  return parsed;
+};
+
 export const config = {
   port: parseInt(process.env.PORT, 10) || 5000,
   nodeEnv,
@@ -57,4 +65,5 @@ export const config = {
   jwtSecret: isProduction ? process.env.JWT_SECRET : (process.env.JWT_SECRET || 'dev_secret_change_me'),
   jwtExpiresIn: '7d',
   clientUrls: getClientUrls(),
+  bcryptSaltRounds: getBcryptSaltRounds(),
 };

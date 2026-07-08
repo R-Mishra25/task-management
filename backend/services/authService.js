@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { config } from '../config/env.js';
 import { User } from '../models/User.js';
 import { generateToken } from '../utils/jwt.js';
 
@@ -10,8 +11,7 @@ export async function registerUser(username, password) {
     throw error;
   }
 
-  const salt = await bcrypt.genSalt(12);
-  const hashedPassword = await bcrypt.hash(password, salt);
+  const hashedPassword = await bcrypt.hash(password, config.bcryptSaltRounds);
   const user = await User.create({ username, password: hashedPassword });
   const token = generateToken(user._id);
   return { user, token };
@@ -86,7 +86,6 @@ export async function changePassword(userId, currentPassword, newPassword) {
     throw error;
   }
 
-  const salt = await bcrypt.genSalt(12);
-  user.password = await bcrypt.hash(newPassword, salt);
+  user.password = await bcrypt.hash(newPassword, config.bcryptSaltRounds);
   await user.save();
 }
