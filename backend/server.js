@@ -15,14 +15,31 @@ import analyticsRoutes from './routes/analyticsRoutes.js';
 
 const app = express();
 
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    const allowedOrigins = new Set(config.clientUrls);
+    const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+    const isVercelOrigin = /^https:\/\/[-a-z0-9]+\.vercel\.app$/i.test(origin);
+    const isRenderOrigin = /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin);
+
+    if (allowedOrigins.has(origin) || isLocalhost || isVercelOrigin || isRenderOrigin) {
+      return callback(null, true);
+    }
+
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
 // Security & Parsing
 app.use(helmet());
-app.use(
-  cors({
-    origin: config.clientUrls,
-    credentials: true,
-  })
-);
+app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 

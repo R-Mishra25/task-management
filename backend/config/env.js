@@ -22,15 +22,31 @@ if (isProduction) {
  * unintended CORS configurations.
  */
 const getClientUrls = () => {
-  if (process.env.CLIENT_URL) {
-    return process.env.CLIENT_URL.split(',').map((url) => url.trim());
+  const urls = new Set();
+
+  const addUrls = (value) => {
+    if (!value) return;
+    value
+      .split(',')
+      .map((url) => url.trim())
+      .filter(Boolean)
+      .forEach((url) => urls.add(url));
+  };
+
+  addUrls(process.env.CLIENT_URL);
+  addUrls(process.env.CLIENT_URLS);
+  addUrls(process.env.FRONTEND_URL);
+  addUrls(process.env.CORS_ORIGIN);
+
+  if (urls.size > 0) {
+    return [...urls];
   }
-  
+
   if (isProduction) {
     throw new Error('CLIENT_URL must be defined in production.');
   }
 
-  return ['http://localhost:5173'];
+  return ['http://localhost:5173', 'http://127.0.0.1:5173'];
 };
 
 export const config = {
