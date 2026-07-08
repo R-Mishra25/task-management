@@ -1,25 +1,42 @@
 import mongoose from 'mongoose';
 import { config } from './env.js';
 
+let connectionPromise;
+let listenersRegistered = false;
+
 export async function connectDB() {
   if (!config.mongoUri) {
-    console.error('MONGO_URI is not defined in environment variables');
-    process.exit(1);
+    throw new Error('MONGO_URI is not defined in environment variables');
+  }
+
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose.connect(config.mongoUri).then((mongooseInstance) => {
+      console.log('MongoDB Atlas connected');
+      return mongooseInstance.connection;
+    });
+  }
+
+  if (!listenersRegistered) {
+    mongoose.connection.on('error', (err) => {
+      console.error('MongoDB runtime error:', err.message);
+    });
+
+    mongoose.connection.on('disconnected', () => {
+      console.warn('MongoDB disconnected');
+    });
+
+    listenersRegistered = true;
   }
 
   try {
-    await mongoose.connect(config.mongoUri);
-    console.log('MongoDB Atlas connected');
+    return await connectionPromise;
   } catch (error) {
+    connectionPromise = undefined;
     console.error('MongoDB connection error:', error.message);
-    process.exit(1);
+    throw error;
   }
-
-  mongoose.connection.on('error', (err) => {
-    console.error('MongoDB runtime error:', err.message);
-  });
-
-  mongoose.connection.on('disconnected', () => {
-    console.warn('MongoDB disconnected');
-  });
 }
