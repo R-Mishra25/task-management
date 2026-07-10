@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { activityApi } from '@/lib/api';
+import type { ActivityListResponse } from '@/types';
 import { useState } from 'react';
 
 export function ActivityPage() {
@@ -18,12 +19,12 @@ export function ActivityPage() {
     try {
       await activityApi.clearActivity();
       await queryClient.invalidateQueries({ queryKey: ['activity'] });
-      queryClient.setQueriesData({ queryKey: ['activity'] }, (oldData: any) => {
+      queryClient.setQueriesData({ queryKey: ['activity'] }, (oldData: ActivityListResponse | undefined) => {
         if (!oldData) return oldData;
         return { ...oldData, logs: [], total: 0, pages: 0 };
       });
       toast({ title: 'History cleared', description: 'Your activity history has been removed successfully.' });
-    } catch (error) {
+    } catch {
       toast({ title: 'Unable to clear history', description: 'Please try again in a moment.', variant: 'destructive' });
     } finally {
       setIsClearing(false);
