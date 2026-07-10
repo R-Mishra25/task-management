@@ -57,6 +57,11 @@ const getBcryptSaltRounds = () => {
   return parsed;
 };
 
+const getPositiveInt = (key, fallback) => {
+  const parsed = Number.parseInt(process.env[key] || String(fallback), 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+};
+
 export const config = {
   port: parseInt(process.env.PORT, 10) || 5000,
   nodeEnv,
@@ -66,4 +71,7 @@ export const config = {
   jwtExpiresIn: '7d',
   clientUrls: getClientUrls(),
   bcryptSaltRounds: getBcryptSaltRounds(),
+  dbConnectTimeoutMs: getPositiveInt('DB_CONNECT_TIMEOUT_MS', 10000),
+  dbServerSelectionTimeoutMs: getPositiveInt('DB_SERVER_SELECTION_TIMEOUT_MS', 5000),
+  dbSocketTimeoutMs: getPositiveInt('DB_SOCKET_TIMEOUT_MS', 20000),
 };

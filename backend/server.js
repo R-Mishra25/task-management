@@ -74,6 +74,8 @@ connectDB()
     });
   })
   .catch((err) => {
-    console.error('Failed to connect to database. Server not started.');
-    process.exit(1);
+    console.error('Failed to connect to database. Starting server in degraded mode.', err.message);
+    app.listen(PORT, () => {
+      console.log(`TaskForge API server running on port ${PORT} in ${config.nodeEnv} mode (database unavailable)`);
+    });
   });

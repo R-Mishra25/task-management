@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../app.js';
+import { loginUser } from '../services/authService.js';
 
 test('GET / returns API info', async () => {
   const server = app.listen(0);
@@ -41,4 +42,12 @@ test('OPTIONS preflight allows the Vercel frontend origin', async () => {
   } finally {
     server.close();
   }
+});
+
+test('loginUser fails fast with a 503 when the database is not ready', async () => {
+  await assert.rejects(loginUser('demo', 'Password123!'), (error) => {
+    assert.equal(error.statusCode, 503);
+    assert.match(error.message, /temporarily unavailable/i);
+    return true;
+  });
 });

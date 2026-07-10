@@ -4,6 +4,8 @@ import { config } from './env.js';
 let connectionPromise;
 let listenersRegistered = false;
 
+mongoose.set('bufferCommands', false);
+
 export async function connectDB() {
   if (!config.mongoUri) {
     throw new Error('MONGO_URI is not defined in environment variables');
@@ -14,7 +16,12 @@ export async function connectDB() {
   }
 
   if (!connectionPromise) {
-    connectionPromise = mongoose.connect(config.mongoUri).then((mongooseInstance) => {
+    connectionPromise = mongoose.connect(config.mongoUri, {
+      serverSelectionTimeoutMS: config.dbServerSelectionTimeoutMs,
+      connectTimeoutMS: config.dbConnectTimeoutMs,
+      socketTimeoutMS: config.dbSocketTimeoutMs,
+      family: 4,
+    }).then((mongooseInstance) => {
       console.log('MongoDB Atlas connected');
       return mongooseInstance.connection;
     });
