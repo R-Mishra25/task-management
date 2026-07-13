@@ -29,7 +29,7 @@ export async function registerUser(username, password) {
 
 export async function loginUser(username, password) {
   ensureDatabaseReady();
-  const user = await User.findOne({ username: username.toLowerCase() }).select('+password');
+  const user = await User.findOne({ username: username.toLowerCase() }).select('+password username').lean();
   if (!user) {
     const error = new Error('Invalid username or password');
     error.statusCode = 401;
