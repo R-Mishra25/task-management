@@ -87,6 +87,8 @@ taskSchema.index({ userId: 1, priority: 1 });
 taskSchema.index({ userId: 1, category: 1 });
 taskSchema.index({ userId: 1, dueDate: 1 });
 taskSchema.index({ userId: 1, archived: 1 });
+taskSchema.index({ userId: 1, completedAt: -1 });
+taskSchema.index({ userId: 1, archived: 1, status: 1, dueDate: 1 });
 taskSchema.index({ userId: 1, createdAt: -1 });
 
 export const Task = mongoose.model('Task', taskSchema);
